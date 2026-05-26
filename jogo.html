@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title> Matriz Speedrun</title>
+
+  <style>
+
+    body{
+      font-family: Arial;
+      text-align: center;
+      background: #f0f0f0;
+      padding: 20px;
+    }
+
+    h1{
+      color: #222;
+    }
+
+    .matrix{
+
+      display: inline-block;
+
+      margin: 15px;
+
+      padding: 15px;
+
+      background: white;
+
+      border-radius: 12px;
+
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    .matrix input{
+
+      width: 55px;
+
+      height: 55px;
+
+      margin: 3px;
+
+      text-align: center;
+
+      font-size: 18px;
+
+      border-radius: 8px;
+
+      border: 1px solid #ccc;
+    }
+
+    button, select{
+
+      padding: 10px 20px;
+
+      margin: 10px;
+
+      font-size: 16px;
+
+      border-radius: 8px;
+
+      border: none;
+
+      cursor: pointer;
+    }
+
+    button{
+
+      background: #3498db;
+
+      color: white;
+    }
+
+    button:hover{
+      opacity: 0.9;
+    }
+
+    #timer{
+
+      font-size: 24px;
+
+      color: #e74c3c;
+
+      margin-top: 15px;
+    }
+
+    #resultado{
+
+      font-size: 22px;
+
+      font-weight: bold;
+
+      margin-top: 20px;
+    }
+
+    #formulas,
+    #tutorial{
+
+      margin-top: 30px;
+
+      padding: 20px;
+
+      background: white;
+
+      border-radius: 10px;
+
+      max-width: 1000px;
+
+      margin-left: auto;
+
+      margin-right: auto;
+
+      text-align: left;
+
+      white-space: pre-line;
+
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    hr{
+      margin: 25px 0;
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <h1>🧠 Matriz Speedrun</h1>
+
+  <p>
+    Resolva operações matemáticas com matrizes!
+  </p>
+
+  <!-- TIMER -->
+
+  <h2 id="timer">
+    ⏱️ Tempo: 00:00
+  </h2>
+
+  <!-- MODO -->
+
+  <label>Modo:</label>
+
+  <select id="modo">
+
+    <option value="multiplicacao">
+      Multiplicação
+    </option>
+
+    <option value="soma">
+      Soma
+    </option>
+
+    <option value="fracao">
+      Divisão de Frações
+    </option>
+
+  </select>
+
+  <!-- DIFICULDADE -->
+
+  <label>Dificuldade:</label>
+
+  <select id="dificuldade">
+
+    <option value="facil">
+      Fácil
+    </option>
+
+    <option value="medio">
+      Médio
+    </option>
+
+    <option value="dificil">
+      Difícil
+    </option>
+
+  </select>
+
+  <!-- TAMANHO -->
+
+  <label>Tamanho:</label>
+
+  <select id="tamanhoSelect">
+
+    <option value="2">
+      2x2
+    </option>
+
+    <option value="3">
+      3x3
+    </option>
+
+    <option value="5">
+      5x5
+    </option>
+
+  </select>
+
+  <br>
+
+  <!-- BOTÕES -->
+
+  <button onclick="iniciarJogo()">
+    ▶️ Iniciar Jogo
+  </button>
+
+  <button onclick="reiniciar()">
+    🔄 Nova Matriz
+  </button>
+
+  <button onclick="desistir()">
+    🏳️ Desistir
+  </button>
+
+  <hr>
+
+  <!-- TUTORIAL -->
+
+  <div id="tutorial"></div>
+
+  <!-- MATRIZES -->
+
+  <div id="matA"
+       class="matrix"></div>
+
+  <span id="operador"
+        style="font-size:35px;">
+    ×
+  </span>
+
+  <div id="matB"
+       class="matrix"></div>
+
+  <!-- RESPOSTA -->
+
+  <h3>Sua resposta:</h3>
+
+  <div id="resposta"
+       class="matrix"></div>
+
+  <br>
+
+  <button onclick="verificar()">
+    ✅ Verificar
+  </button>
+
+  <!-- RESULTADO -->
+
+  <p id="resultado"></p>
+
+  <!-- FORMULAS -->
+
+  <div id="formulas"></div>
+
+  <script>
+
+    // ==========================
+    // VARIÁVEIS
+    // ==========================
+
+    let tamanho = 2;
+
+    let A = [];
+
+    let B = [];
+
+    let segundos = 0;
+
+    let cronometro;
+
+    let jogoFinalizado = false;
+
+    let jogoIniciado = false;
+
+    // ==========================
+    // CONFIGURAÇÕES
+    // ==========================
+
+    function configDificuldade(){
+
+      const dif =
+        document.getElementById(
+          'dificuldade'
+        ).value;
+
+      if(dif === 'facil'){
+        return { max: 5 };
+      }
+
+      if(dif === 'medio'){
+        return { max: 10 };
+      }
+
+      return { max: 20 };
+    }
+
+    // ==========================
+    // DEFINIR TAMANHO
+    // ==========================
+
+    function definirTamanho(){
+
+      tamanho =
+        parseInt(
+          document.getElementById(
+            'tamanhoSelect'
+          ).value
+        );
+    }
+
+    // ==========================
+    // OPERADOR VISUAL
+    // ==========================
+
+    function atualizarOperador(){
+
+      const modo =
+        document.getElementById(
+          'modo'
+        ).value;
+
+      const operador =
+        document.getElementById(
+          'operador'
+        );
+
+      if(modo === 'soma'){
+        operador.innerText = '+';
+      }
+
+      else if(modo === 'fracao'){
+        operador.innerText = '÷';
+      }
+
+      else{
+        operador.innerText = '×';
+      }
+    }
+
+    // ==========================
+    // TUTORIAL VISUAL
+    // ==========================
+
+    function atualizarTutorial(){
+
+      const modo =
+        document.getElementById(
+          'modo'
+        ).value;
+
+      const tamanho =
+        document.getElementById(
+          'tamanhoSelect'
+        ).value;
+
+      let texto = '';
+
+      // SOMA
+
+      if(modo === 'soma'){
+
+        texto +=
+          `📘 COMO RESOLVER SOMA ${tamanho}x${tamanho}\n\n`;
+
+        texto +=
+          'Somamos posição por posição.\n\n';
+
+        texto +=
+          'Exemplo:\n\n';
+
+        texto +=
+          'C[1][1] = A[1][1] + B[1][1]\n';
+
+        texto +=
+          'C[1][2] = A[1][2] + B[1][2]\n';
+
+        texto +=
+          'C[2][1] = A[2][1] + B[2][1]\n\n';
+
+        if(tamanho == 5){
+
+          texto +=
+            'No 5x5 você repetirá isso 25 vezes.\n';
+        }
+      }
+
+      // MULTIPLICAÇÃO
+
+      else if(modo === 'multiplicacao'){
+
+        texto +=
+          `📘 COMO RESOLVER MULTIPLICAÇÃO ${tamanho}x${tamanho}\n\n`;
+
+        texto +=
+          'Multiplicamos LINHA × COLUNA.\n\n';
+
+        if(tamanho == 2){
+
+          texto +=
+            'C[1][1] = (A11×B11)+(A12×B21)\n';
+
+          texto +=
+            'C[1][2] = (A11×B12)+(A12×B22)\n';
+        }
+
+        else if(tamanho == 3){
+
+          texto +=
+            'C[1][1] = (A11×B11)+(A12×B21)+(A13×B31)\n';
+
+          texto +=
+            'C[1][2] = (A11×B12)+(A12×B22)+(A13×B32)\n';
+        }
+
+        else{
+
+          texto +=
+            'No 5x5 cada posição utiliza 5 multiplicações.\n\n';
+
+          texto +=
+            'Exemplo:\n\n';
+
+          texto +=
+            'C[1][1] =\n';
+
+          texto +=
+            '(A11×B11)+(A12×B21)+(A13×B31)+(A14×B41)+(A15×B51)\n';
+        }
+      }
+
+      // FRAÇÕES
+
+      else if(modo === 'fracao'){
+
+        texto +=
+          `📘 COMO RESOLVER FRAÇÕES ${tamanho}x${tamanho}\n\n`;
+
+        texto +=
+          'Usamos multiplicação cruzada.\n\n';
+
+        texto +=
+          '(a/b) ÷ (c/d)\n';
+
+        texto +=
+          '= (a×d)/(b×c)\n\n';
+
+        texto +=
+          'Exemplo:\n\n';
+
+        texto +=
+          '2/3 ÷ 4/5\n';
+
+        texto +=
+          '= (2×5)/(3×4)\n';
+
+        texto +=
+          '= 10/12\n';
+
+        texto +=
+          '= 5/6\n\n';
+
+        if(tamanho == 5){
+
+          texto +=
+            'No 5x5 você resolverá 25 frações.\n';
+        }
+      }
+
+      document.getElementById(
+        'tutorial'
+      ).innerText = texto;
+    }
+
+    // ==========================
+    // CRONÔMETRO
+    // ==========================
+
+    function iniciarCronometro(){
+
+      clearInterval(cronometro);
+
+      segundos = 0;
+
+      atualizarTimer();
+
+      cronometro = setInterval(() => {
+
+        segundos++;
+
+        atualizarTimer();
+
+      },1000);
+    }
+
+    function atualizarTimer(){
+
+      const min =
+        String(
+          Math.floor(segundos / 60)
+        ).padStart(2,'0');
+
+      const seg =
+        String(
+          segundos % 60
+        ).padStart(2,'0');
+
+      document.getElementById(
+        'timer'
+      ).innerText =
+        `⏱️ Tempo: ${min}:${seg}`;
+    }
+
+    function pararCronometro(){
+
+      clearInterval(cronometro);
+    }
+
+    // ==========================
+    // GERAR NÚMERO
+    // ==========================
+
+    function gerarNumero(){
+
+      const cfg =
+        configDificuldade();
+
+      return Math.floor(
+        Math.random() * cfg.max
+      ) + 1;
+    }
+
+    // ==========================
+    // GERAR MATRIZES
+    // ==========================
+
+    function gerarMatriz(containerId, matriz){
+
+      const modo =
+        document.getElementById(
+          'modo'
+        ).value;
+
+      const container =
+        document.getElementById(
+          containerId
+        );
+
+      container.innerHTML = '';
+
+      for(let i=0; i<tamanho; i++){
+
+        matriz[i] = [];
+
+        for(let j=0; j<tamanho; j++){
+
+          const input =
+            document.createElement(
+              'input'
+            );
+
+          if(modo === 'fracao'){
+
+            const num =
+              gerarNumero();
+
+            const den =
+              gerarNumero();
+
+            matriz[i][j] =
+              `${num}/${den}`;
+          }
+
+          else{
+
+            matriz[i][j] =
+              gerarNumero();
+          }
+
+          input.value =
+            matriz[i][j];
+
+          input.disabled = true;
+
+          container.appendChild(
+            input
+          );
+        }
+
+        container.appendChild(
+          document.createElement('br')
+        );
+      }
+    }
+
+    // ==========================
+    // GERAR RESPOSTA
+    // ==========================
+
+    function gerarResposta(){
+
+      const container =
+        document.getElementById(
+          'resposta'
+        );
+
+      container.innerHTML = '';
+
+      for(let i=0; i<tamanho; i++){
+
+        for(let j=0; j<tamanho; j++){
+
+          const input =
+            document.createElement(
+              'input'
+            );
+
+          input.disabled = true;
+
+          input.addEventListener(
+            'input',
+            verificarAutomatico
+          );
+
+          container.appendChild(
+            input
+          );
+        }
+
+        container.appendChild(
+          document.createElement('br')
+        );
+      }
+    }
+
+    // ==========================
+    // LIBERAR INPUTS
+    // ==========================
+
+    function liberarInputs(){
+
+      const inputs =
+        document.querySelectorAll(
+          '#resposta input'
+        );
+
+      inputs.forEach(input => {
+
+        input.disabled = false;
+
+      });
+    }
+
+    // ==========================
+    // INICIAR JOGO
+    // ==========================
+
+    function iniciarJogo(){
+
+      jogoIniciado = true;
+
+      jogoFinalizado = false;
+
+      atualizarOperador();
+
+      atualizarTutorial();
+
+      definirTamanho();
+
+      gerarMatriz('matA', A);
+
+      gerarMatriz('matB', B);
+
+      gerarResposta();
+
+      liberarInputs();
+
+      document.getElementById(
+        'resultado'
+      ).innerText = '';
+
+      document.getElementById(
+        'formulas'
+      ).innerText = '';
+
+      iniciarCronometro();
+    }
+
+    // ==========================
+    // SOMA
+    // ==========================
+
+    function somarMatrizes(A, B){
+
+      let resultado = [];
+
+      for(let i=0; i<tamanho; i++){
+
+        resultado[i] = [];
+
+        for(let j=0; j<tamanho; j++){
+
+          resultado[i][j] =
+
+            Number(A[i][j]) +
+
+            Number(B[i][j]);
+        }
+      }
+
+      return resultado;
+    }
+
+    // ==========================
+    // MULTIPLICAÇÃO
+    // ==========================
+
+    function multiplicarMatrizes(A, B){
+
+      let resultado = [];
+
+      for(let i=0; i<tamanho; i++){
+
+        resultado[i] = [];
+
+        for(let j=0; j<tamanho; j++){
+
+          resultado[i][j] = 0;
+
+          for(let k=0; k<tamanho; k++){
+
+            resultado[i][j] +=
+
+              A[i][k] *
+
+              B[k][j];
+          }
+        }
+      }
+
+      return resultado;
+    }
+
+    // ==========================
+    // MDC
+    // ==========================
+
+    function mdc(a,b){
+
+      return b ? mdc(
+        b,
+        a % b
+      ) : a;
+    }
+
+    // ==========================
+    // FRAÇÕES
+    // ==========================
+
+    function simplificarFracao(n,d){
+
+      const divisor =
+        mdc(n,d);
+
+      return `${n/divisor}/${d/divisor}`;
+    }
+
+    function dividirFracoes(fr1, fr2){
+
+      const [a,b] =
+        fr1.split('/')
+        .map(Number);
+
+      const [c,d] =
+        fr2.split('/')
+        .map(Number);
+
+      const numerador =
+        a * d;
+
+      const denominador =
+        b * c;
+
+      return simplificarFracao(
+        numerador,
+        denominador
+      );
+    }
+
+    function resolverFracoes(A, B){
+
+      let resultado = [];
+
+      for(let i=0; i<tamanho; i++){
+
+        resultado[i] = [];
+
+        for(let j=0; j<tamanho; j++){
+
+          resultado[i][j] =
+
+            dividirFracoes(
+              A[i][j],
+              B[i][j]
+            );
+        }
+      }
+
+      return resultado;
+    }
+
+    // ==========================
+    // RESULTADO
+    // ==========================
+
+    function obterResultado(){
+
+      const modo =
+        document.getElementById(
+          'modo'
+        ).value;
+
+      if(modo === 'soma'){
+        return somarMatrizes(A,B);
+      }
+
+      if(modo === 'fracao'){
+        return resolverFracoes(A,B);
+      }
+
+      return multiplicarMatrizes(A,B);
+    }
+
+    // ==========================
+    // VERIFICAR
+    // ==========================
+
+    function verificar(){
+
+      if(!jogoIniciado) return;
+
+      if(jogoFinalizado) return;
+
+      const resultadoCorreto =
+        obterResultado();
+
+      const inputs =
+        document.querySelectorAll(
+          '#resposta input'
+        );
+
+      let correto = true;
+
+      let index = 0;
+
+      for(let i=0; i<tamanho; i++){
+
+        for(let j=0; j<tamanho; j++){
+
+          let valor =
+            inputs[index]
+            .value
+            .trim()
+            .replace(/\s/g,'');
+
+          if(
+            valor != resultadoCorreto[i][j]
+          ){
+
+            correto = false;
+          }
+
+          index++;
+        }
+      }
+
+      if(correto){
+
+        pararCronometro();
+
+        jogoFinalizado = true;
+
+        document.getElementById(
+          'resultado'
+        ).innerText =
+
+          '🎉 Correto! Matriz concluída!';
+
+        mostrarFormulas(resultadoCorreto);
+      }
+
+      else{
+
+        document.getElementById(
+          'resultado'
+        ).innerText =
+
+          '❌ Tente novamente!';
+      }
+    }
+
+    // ==========================
+    // VERIFICAÇÃO AUTOMÁTICA
+    // ==========================
+
+    function verificarAutomatico(){
+
+      const inputs =
+        document.querySelectorAll(
+          '#resposta input'
+        );
+
+      let completo = true;
+
+      inputs.forEach(input => {
+
+        if(
+          input.value.trim() === ''
+        ){
+
+          completo = false;
+        }
+
+      });
+
+      if(completo){
+
+        verificar();
+      }
+    }
+
+    // ==========================
+    // DESISTIR
+    // ==========================
+
+    function desistir(){
+
+      if(!jogoIniciado) return;
+
+      if(jogoFinalizado) return;
+
+      pararCronometro();
+
+      jogoFinalizado = true;
+
+      const resultado =
+        obterResultado();
+
+      const inputs =
+        document.querySelectorAll(
+          '#resposta input'
+        );
+
+      let index = 0;
+
+      for(let i=0; i<tamanho; i++){
+
+        for(let j=0; j<tamanho; j++){
+
+          inputs[index].value =
+            resultado[i][j];
+
+          index++;
+        }
+      }
+
+      document.getElementById(
+        'resultado'
+      ).innerText =
+
+        '🏳️ Solução automática ativada!';
+
+      mostrarFormulas(resultado);
+    }
+
+    // ==========================
+    // FORMULAS
+    // ==========================
+
+    function mostrarFormulas(resultado){
+
+      const modo =
+        document.getElementById(
+          'modo'
+        ).value;
+
+      let texto = '';
+
+      // SOMA
+
+      if(modo === 'soma'){
+
+        texto +=
+          '📘 SOMA DE MATRIZES\n\n';
+
+        for(let i=0; i<tamanho; i++){
+
+          for(let j=0; j<tamanho; j++){
+
+            texto +=
+
+              `C[${i+1}][${j+1}] = ` +
+
+              `${A[i][j]} + ` +
+
+              `${B[i][j]} = ` +
+
+              `${resultado[i][j]}\n`;
+          }
+
+          texto += '\n';
+        }
+      }
+
+      // FRAÇÕES
+
+      else if(modo === 'fracao'){
+
+        texto +=
+          '📘 DIVISÃO DE FRAÇÕES\n\n';
+
+        for(let i=0; i<tamanho; i++){
+
+          for(let j=0; j<tamanho; j++){
+
+            texto +=
+
+              `${A[i][j]} ÷ ` +
+
+              `${B[i][j]} = ` +
+
+              `${resultado[i][j]}\n`;
+          }
+
+          texto += '\n';
+        }
+      }
+
+      // MULTIPLICAÇÃO
+
+      else{
+
+        texto +=
+          '📘 MULTIPLICAÇÃO DE MATRIZES\n\n';
+
+        for(let i=0; i<tamanho; i++){
+
+          for(let j=0; j<tamanho; j++){
+
+            let conta = '';
+
+            let soma = 0;
+
+            for(let k=0; k<tamanho; k++){
+
+              const mult =
+
+                A[i][k] *
+
+                B[k][j];
+
+              soma += mult;
+
+              conta +=
+
+                `(${A[i][k]}×${B[k][j]})`;
+
+              if(k < tamanho-1){
+
+                conta += ' + ';
+              }
+            }
+
+            texto +=
+
+              `C[${i+1}][${j+1}] = ` +
+
+              `${conta} = ${soma}\n`;
+          }
+
+          texto += '\n';
+        }
+      }
+
+      document.getElementById(
+        'formulas'
+      ).innerText = texto;
+    }
+
+    // ==========================
+    // REINICIAR
+    // ==========================
+
+    function reiniciar(){
+
+      pararCronometro();
+
+      jogoFinalizado = false;
+
+      jogoIniciado = false;
+
+      segundos = 0;
+
+      atualizarTimer();
+
+      atualizarOperador();
+
+      atualizarTutorial();
+
+      A = [];
+
+      B = [];
+
+      document.getElementById(
+        'matA'
+      ).innerHTML = '';
+
+      document.getElementById(
+        'matB'
+      ).innerHTML = '';
+
+      document.getElementById(
+        'resposta'
+      ).innerHTML = '';
+
+      document.getElementById(
+        'resultado'
+      ).innerText = '';
+
+      document.getElementById(
+        'formulas'
+      ).innerText = '';
+    }
+
+    // ==========================
+    // INICIAR
+    // ==========================
+
+    reiniciar();
+
+  </script>
+
+</body>
+
+</html>
